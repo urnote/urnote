@@ -108,7 +108,7 @@ def hidden_dir_on_unix(dirpath):
 
 
 def make_dir_of_file(filepath):
-    """创建path路径的目录
+    r"""创建path路径的目录
 
     例如:
         E:\A\b.py 创建A目录

@@ -38,8 +38,9 @@ setup(
     packages=find_packages(exclude=['test*']),
 
     install_requires=[
-        'sqlalchemy',
+        'sqlalchemy>=1.1.3,<2.0',
         'colorama',
+        'genanki>=0.13.0',
         "pypiwin32;platform_system=='Windows'"
     ],
 

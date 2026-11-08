@@ -89,7 +89,7 @@ class View:
 
     def show_error(self, exc: UserError = None, msg=''):
         if exc:
-            assert msg is '', '不能同时传递2个参数'
+            assert msg == '', '不能同时传递2个参数'
             self.stdouthelper.print_red('\n{}\n'.format('\n'.join(exc.message)))
         elif msg:
             self.stdouthelper.print_red('\n{}\n'.format(msg))

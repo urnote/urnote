@@ -69,6 +69,16 @@ ok
 
 执行 `note -h` 或者 `note --help` 查看所有命令，如果要查看某个命令的具体用法可以 `note 命令名 --help`, 如 `note commit --help`
 
+## Anki 同步
+
+与 Anki 双向同步（正文以 MD 为准，复习进度写回 `note.db`）见 [docs/anki.md](./docs/anki.md)。
+
+每天在笔记目录执行：
+
+```bash
+note anki
+```
+
 ## Road Map
 
 - [ ] 复习时间到了自动提醒

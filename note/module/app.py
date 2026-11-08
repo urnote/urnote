@@ -23,7 +23,7 @@ class StatusCMDHandler(metaclass=Singleton):
         self._get_content_handler = get_content_handler
         self._last_task_operation = None
 
-    def run(self, commit=True, time=None, use_link=True, short=False, pattern=None, default=None):
+    def run(self, commit=True, time=None, use_link=True, short=False, pattern=None, default=None, limit=None):
         # 处理task空间的内容，返回qa_map,如果没什么处理结果返回{}
         if short:
             use_link = False
@@ -41,16 +41,36 @@ class StatusCMDHandler(metaclass=Singleton):
 
         # 处理所有的核心笔记的内容，返回结果
         results = AllNoteHandleResults()
+        all_review_qas = []  # 收集所有需要复习的QA
 
         qa_ids = set()  # 检测重复ID
         for abspath in self._workspace_manger.get_paths(pattern):
             result = self._handle_one(abspath, commit, time, use_link, short, id_qa_mapping, qa_ids,
-                                      default)
+                                      default, all_review_qas)
             if result:
                 results.add(result)
+
+        # 在short模式下，统一处理所有收集的QA
+        if short and all_review_qas:
+            # 按QA的ID排序（ID越大表示创建时间越晚）
+            all_review_qas.sort(key=lambda x: x[1].id if x[1].id else 0, reverse=True)
+
+            if limit and limit > 0:
+                all_review_qas = all_review_qas[:limit]
+
+            # 按location分组
+            from collections import defaultdict
+            location_qas_map = defaultdict(list)
+            for location, qa in all_review_qas:
+                location_qas_map[location].append(qa)
+
+            # 写入任务文件
+            for location, qas in location_qas_map.items():
+                self._append_review_task_in_task_file(location, qas)
+
         return results
 
-    def _handle_one(self, abspath, commit, time, use_link, short, id_qa_mapping, qa_ids, default=None):
+    def _handle_one(self, abspath, commit, time, use_link, short, id_qa_mapping, qa_ids, default=None, all_review_qas=None):
         location = self._workspace_manger.get_relpath(abspath)
         content_handler = self._get_content_handler(abspath, location)
         qas = list(content_handler.get_qas())
@@ -122,7 +142,11 @@ class StatusCMDHandler(metaclass=Singleton):
                 self._workspace_manger.create_shortcut(abspath)
             else:
                 if short:
-                    self._append_review_task_in_task_file(location, need_reviewed_qs2)
+                    if all_review_qas is not None:
+                        for qa in need_reviewed_qs2:
+                            all_review_qas.append((location, qa))
+                    else:
+                        self._append_review_task_in_task_file(location, need_reviewed_qs2)
                 else:
                     self._workspace_manger.copy_to_task_dir(abspath)
 

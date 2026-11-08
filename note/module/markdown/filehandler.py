@@ -46,7 +46,7 @@ class MarkdownFileContentHandler(FileContentHandler):
             yield header, body
 
     def _escape(self):
-        """
+        r"""
         由于使用markdown中的标题识别QA,但是在正则匹配的过程中,符合标题的字符串
         可能会出现在代码块中,如:
 
@@ -80,7 +80,7 @@ class MarkdownFileContentHandler(FileContentHandler):
 
     @staticmethod
     def _sub_inner__headed_sharp(match_obj):
-        """
+        r"""
         将以#开头的行的#转变为\#,因为是在``` ```中捕获的,所以整个字符串一定是
         以 \n非\n空白* 结束的,开头一般是以python\n开头,至少都会有个\n
         """

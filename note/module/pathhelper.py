@@ -59,6 +59,12 @@ class PathHelper(metaclass=Singleton):
     def workspace_operation_record_path(self):
         return self._join(config.WORKSPACE_OPERATION_RECORD_PATH)
 
+    @cached_property
+    def anki_sync_state_path(self):
+        return self._join(
+            os.path.join(config.APP_DATE_DIR_NAME, 'anki_sync.json')
+        )
+
     def _join(self, path):
         if self._root_dir:
             return os.path.join(self._root_dir, path)
