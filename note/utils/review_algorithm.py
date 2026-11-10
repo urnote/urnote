@@ -70,6 +70,8 @@ class ReviewAlgorithm:
 
     def review(self, review_info: ReviewInfo, grade: Grade, date_offset=None):
         """处理复习了的item的复习信息"""
+        if not isinstance(grade, Grade):
+            raise ValueError('invalid grade:{}'.format(grade))
         fd, ef, lt, nt = (
             review_info.fd, review_info.ef, review_info.lt, review_info.nt)
 

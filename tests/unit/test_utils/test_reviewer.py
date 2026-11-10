@@ -138,6 +138,12 @@ class TestReviewAlgorithm(unittest.TestCase):
         ]
         self._check(review_infos, grades, targets)
 
+    def test_invalid_grade_raises_value_error(self):
+        lt = datetime.date(2016, 2, 1)
+        review_info = ReviewInfo(10, 1.7, lt, date.add(lt, 10))
+        with self.assertRaises(ValueError):
+            self.review_algorithm.review(review_info, 'bogus')
+
     def test_late_review_3(self):
         review_infos = [
             [10, 1.7, 15],
